@@ -26,11 +26,19 @@
 - name: Import tasks for clone from git
   import_tasks: clone_from_git.yml
 
-- name: Import tasks for verify network settings
+- name: Validate network settings before deployment
   tags:
     - always
-  import_tasks: network.yml
-  when: not wg_shared_network
+  ansible.builtin.include_role:
+    name: validate_network
+    apply:
+      tags:
+        - always
+  vars:
+    net_subnet: "{{ wg_network_subnet }}"
+    net_range: "{{ wg_network_range }}"
+    net_gateway: "{{ wg_network_gateway }}"
+  when: not (wg_shared_network | bool)
 
 - name: Generate compose file ({{ service_name }}, version {{ image_version }})
   tags:

@@ -26,6 +26,20 @@
         - "{{ nginx_certs_dir }}"
         - "{{ nginx_internal_template_dir }}"
 
+- name: Validate network settings before deployment
+  tags:
+    - always
+  ansible.builtin.include_role:
+    name: validate_network
+    apply:
+      tags:
+        - always
+  vars:
+    net_subnet: "{{ nginx_network_subnet }}"
+    net_range: "{{ nginx_network_range }}"
+    net_gateway: "{{ nginx_network_gateway }}"
+  when: not (nginx_shared_network | bool)
+
 - name: Import tasks for deploying docker files
   import_tasks: docker.yml
   vars:

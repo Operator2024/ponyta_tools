@@ -49,7 +49,7 @@ services:
 networks:
   {{ wg_network_name }}:
     {% if wg_shared_network %}
-    external: {{ wg_shared_network | lower }}
+    external: {{ wg_shared_network | lower if wg_shared_network is boolean else wg_shared_network }}
     name: {{ wg_shared_network_name }}
     {% else %}
     driver: bridge

@@ -10,6 +10,16 @@ nginx_internal_template_dir: "/etc/nginx/conf.d/"
 
 nginx_enabled: true
 
+service_name: nginx
+nginx_network_name: "{{ service_name }}-net"
+nginx_network_subnet: 172.16.248.248/30
+nginx_network_range: 172.16.248.248/30
+nginx_network_gateway: 172.16.248.249
+nginx_network_ipv4: 172.16.248.250
+
+nginx_shared_network: false
+nginx_shared_network_name: shared-net
+
 # Section for 'services -> nginx -> env'
 # Environment variables for docker-compose
 nginx_env_vars_extra: {}

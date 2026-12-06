@@ -1,0 +1,20 @@
+---
+- block:
+    - name: Checking network subnet format
+      ansible.builtin.assert:
+        that:
+          - net_subnet | ansible.utils.ipaddr('ipv4')
+        fail_msg: "Ошибка: Переменная net_subnet имеет неверный IPv4 формат!"
+        quiet: true
+    - name: Checking network range format and inclusion in subnet
+      ansible.builtin.assert:
+        that:
+          - net_range | ansible.utils.ipaddr(net_subnet)
+        fail_msg: "Ошибка: Переменная net_range имеет неверный IPv4 формат или не входит в net_subnet!"
+        quiet: true
+    - name: Checking network gateway format and inclusion in range
+      ansible.builtin.assert:
+        that:
+          - net_gateway | ansible.utils.ipaddr(net_range)
+        fail_msg: "Ошибка: Переменная net_gateway имеет неверный IPv4 формат или не входит в net_range!"
+        quiet: true

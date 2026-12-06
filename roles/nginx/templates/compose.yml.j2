@@ -1,7 +1,6 @@
 {% from 'functions/compose.j2' import render_ports %}
 {% set combined_vars = nginx_env_vars | combine(nginx_env_vars_extra) %}
 ---
-version: '3.0'
 services:
   nginx:
     build:
@@ -15,7 +14,7 @@ services:
       {% endfor %}
       {{ render_ports(nginx_ports_vars, True) | indent(6) }}
       {%- if true %}{% endif %}
-    image: nginx-hm:1.27-alpine
+    image: nginx-hm:1.30.8-alpine
     ports:
       {{ render_ports(nginx_ports_vars) | indent(6) }}
       {%- if true %}{% endif %}
@@ -25,14 +24,28 @@ services:
       - './certs:/etc/nginx/ssl/'
       - './logs:/var/log/nginx'
     networks:
-      local-network:
-        ipv4_address: 172.16.248.250
+    {% if not nginx_shared_network and nginx_network_ipv4 %}
+      {{ nginx_network_name }}:
+        # Your configuration goes here
+        ipv4_address: {{ nginx_network_ipv4 }}
+    {% else %}
+      - {{ nginx_network_name }}
+    {% endif %}
     restart: unless-stopped
 
 networks:
-  local-network:
+  {{ nginx_network_name }}:
+    {% if nginx_shared_network %}
+    external: {{ nginx_shared_network | lower if nginx_shared_network is boolean else nginx_shared_network }}
+    name: {{ nginx_shared_network_name }}
+    {% else %}
+    driver: bridge
+    enable_ipv6: false
+    name: {{ nginx_network_name }}
     ipam:
       driver: default
       config:
-        - subnet: 172.16.248.248/30
-          gateway: 172.16.248.249
+        - subnet: {{ nginx_network_subnet }}
+          ip_range: {{ nginx_network_range }}
+          gateway: {{ nginx_network_gateway }}
+    {% endif %}
