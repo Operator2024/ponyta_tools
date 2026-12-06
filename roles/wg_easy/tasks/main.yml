@@ -53,7 +53,8 @@
         files:
           - "{{ wg_compose_file }}"
         state: present
-        services: "{{ service_name }}"
+        services:
+          - "{{ service_name }}"
       register: enable_services_result
       when:
         - "'wg_easy_docker_restart' not in ansible_run_tags"

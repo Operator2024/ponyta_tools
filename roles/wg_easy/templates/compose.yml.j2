@@ -13,7 +13,7 @@ services:
       {% set wg_pswd = value if value is match('^\\$2[aby]\\$') else (value | password_hash('bcrypt', salt=wg_pswd_salt, rounds=10)) %}
       - {{ name | upper }}={{ wg_pswd | replace('$', '$$') }}
       {% elif 'ext' not in name %}
-      - {{ name | upper }}={{ value | to_json }}
+      - {{ name | upper }}={{ value | lower if value is boolean else value }}
       {% endif %}
       {% endfor %}
 

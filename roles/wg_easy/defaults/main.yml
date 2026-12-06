@@ -23,6 +23,9 @@ wg_easy_version_map:
   "15.4.0":
     git: "v15.4.0"
     compose_template: compose_v15.yml.j2
+  "15.5.0":
+    git: "v15.5.0"
+    compose_template: compose_v15.yml.j2
 
 # Git repository settings
 git_repo_url: https://github.com/wg-easy/wg-easy.git

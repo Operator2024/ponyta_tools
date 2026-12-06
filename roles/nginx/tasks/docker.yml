@@ -28,7 +28,7 @@
       tags:
         - nginx_docker_generate
       copy:
-        src: files/Dockerfile
+        src: Dockerfile
         dest: "{{ nginx_default_dir }}/Dockerfile"
         mode: "0664"
         owner: "{{ nginx_user }}"

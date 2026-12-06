@@ -10,11 +10,11 @@ services:
     environment:
     {% endif %}
       {% for name, value in wg_env_vars_15.items() %}
-      - {{ name | upper }}={{ value | to_json }}
+      - {{ name | upper }}={{ value | lower if value is boolean else value }}
       {% endfor %}
       {% if wg_env_vars_init.get('init_enabled') %}
       {% for name, value in wg_env_vars_init.items() %}
-      - {{ name | upper }}={{ value | to_json}}
+      - {{ name | upper }}={{ value | lower if value is boolean else value }}
       {% endfor %}
       {% endif %}
 
@@ -27,7 +27,7 @@ services:
       - /lib/modules:/lib/modules:ro
     ports:
       - "{{ wg_env_vars_15.get('port') }}:{{ wg_env_vars_15.get('port') }}/tcp"
-      - "{{ wg_env_vars.get('wg_port') }}:{{ wg_env_vars.get('wg_port') }}/udp"
+      - "{{ wg_env_vars_15.get('wg_port') }}:{{ wg_env_vars_15.get('wg_port') }}/udp"
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -48,16 +48,16 @@ services:
 
 networks:
   {{ wg_network_name }}:
+    {% if wg_shared_network %}
+    external: {{ wg_shared_network | lower }}
+    name: {{ wg_shared_network_name }}
+    {% else %}
     driver: bridge
     {% if wg_env_vars_15.get('disable_ipv6') %}
     enable_ipv6: false
     {% else %}
     enable_ipv6: true
     {% endif %}
-    {% if wg_shared_network %}
-    external: {{ wg_shared_network }}
-    name: {{ wg_shared_network_name }}
-    {% else %}
     name: {{ wg_network_name }}
     ipam:
       driver: default
