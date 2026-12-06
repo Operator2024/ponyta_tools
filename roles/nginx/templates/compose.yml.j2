@@ -1,0 +1,51 @@
+{% from 'functions/compose.j2' import render_ports %}
+{% set combined_vars = nginx_env_vars | combine(nginx_env_vars_extra) %}
+---
+services:
+  nginx:
+    build:
+      dockerfile: ./Dockerfile
+      context: .
+      args:
+        ENABLED_MODULES: headers-more
+    environment:
+      {% for name, value in combined_vars.items() %}
+      - {{ (name | upper) ~ '=${' ~ (name | upper) ~ '}' }}
+      {% endfor %}
+      {{ render_ports(nginx_ports_vars, True) | indent(6) }}
+      {%- if true %}{% endif %}
+    image: nginx-hm:1.30.8-alpine
+    ports:
+      {{ render_ports(nginx_ports_vars) | indent(6) }}
+      {%- if true %}{% endif %}
+    volumes:
+      - './nginx.conf:/etc/nginx/nginx.conf'
+      - './templates:/etc/nginx/templates/'
+      - './certs:/etc/nginx/ssl/'
+      - './logs:/var/log/nginx'
+    networks:
+    {% if not nginx_shared_network and nginx_network_ipv4 %}
+      {{ nginx_network_name }}:
+        # Your configuration goes here
+        ipv4_address: {{ nginx_network_ipv4 }}
+    {% else %}
+      - {{ nginx_network_name }}
+    {% endif %}
+    restart: unless-stopped
+
+networks:
+  {{ nginx_network_name }}:
+    {% if nginx_shared_network %}
+    external: {{ nginx_shared_network | lower if nginx_shared_network is boolean else nginx_shared_network }}
+    name: {{ nginx_shared_network_name }}
+    {% else %}
+    driver: bridge
+    enable_ipv6: false
+    name: {{ nginx_network_name }}
+    ipam:
+      driver: default
+      config:
+        - subnet: {{ nginx_network_subnet }}
+          ip_range: {{ nginx_network_range }}
+          gateway: {{ nginx_network_gateway }}
+    {% endif %}
